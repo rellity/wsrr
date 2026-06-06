@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/zach1/Desktop/wip/**)",
+      "Read(//c/Users/zach1/Desktop/**)",
+      "WebSearch",
+      "WebFetch(domain:api.reactrouter.com)",
+      "WebFetch(domain:vite.dev)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(node -e \"console.log\\(process.version\\)\")",
+      "Bash(grep -n \"Options\\\\$1\\\\|interface DepsConfig\\\\|neverBundle\\\\|alwaysBundle\\\\|resolver\\\\b\\\\|resolve\\\\b\\\\|emitDtsOnly\\\\|interface Options\\\\b\" node_modules/tsdown/dist/types-BZNNnDKc.d.mts)",
+      "Bash(node -e \"console.log\\(require\\('./package.json'\\).dependencies\\)\")",
+      "Bash(node -e \"for \\(const p of ['react-router','@react-router/dev','@react-router/express','vite','react']\\) { try { console.log\\(p, require\\(p+'/package.json'\\).version\\) } catch\\(e\\){ console.log\\(p,'?',e.message.split\\('\\\\n'\\)[0]\\) } }\")",
+      "Bash(node -e \"console.log\\('exports ok:', !!require\\('@rellity/ws-rr/package.json'\\).exports\\)\")",
+      "Bash(node --test integration.test.mjs)",
+      "Bash(node -e \"console.log\\(require\\('vite/package.json'\\).version\\)\")",
+      "Bash(node -e \"import\\('@react-router/node'\\).then\\(m => console.log\\(Object.keys\\(m\\).filter\\(k => /handler|listener|request|serve|create/i.test\\(k\\)\\)\\)\\)\")",
+      "Bash(node -e \"import\\('@react-router/express'\\).then\\(m => console.log\\(Object.keys\\(m\\)\\)\\)\")",
+      "Bash(node -e \"import\\('./build/server/index.js'\\).then\\(m => console.log\\({ publicPath: m.publicPath, assetsBuildDirectory: m.assetsBuildDirectory, hasFetch: !!m.fetch, keys: Object.keys\\(m\\).slice\\(0,12\\) }\\)\\)\")",
+      "Bash(node -e \"console.log\\('resolves:', !!require.resolve\\('@react-router/node'\\)\\)\")",
+      "Bash(npm ls *)",
+      "Bash(npm test *)"
+    ]
+  }
+}

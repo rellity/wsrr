@@ -1,0 +1,74 @@
+{
+  "name": "@rellity/ws-rr",
+  "version": "0.1.0",
+  "description": "A tiny WebSocket layer for React Router v7 — explicit routing, real request context, dev plugin + custom-server production. `ws` bundled in.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rellity/ws-rr.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "ws-rr": "./dist/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.mts",
+      "import": "./dist/vite.mjs"
+    },
+    "./server": {
+      "types": "./dist/server.d.mts",
+      "import": "./dist/server.mjs"
+    },
+    "./client": {
+      "types": "./dist/client.d.mts",
+      "import": "./dist/client.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && npm run build",
+    "test:example": "npm --prefix example install && npm --prefix example run test"
+  },
+  "dependencies": {
+    "@types/ws": "^8.5.0"
+  },
+  "peerDependencies": {
+    "vite": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsdown": "^0.21.10",
+    "typescript": "^5.6.0",
+    "vite": "^7.0.0",
+    "ws": "^8.18.0"
+  },
+  "keywords": [
+    "react-router",
+    "react",
+    "websocket",
+    "ws",
+    "vite-plugin"
+  ]
+}
