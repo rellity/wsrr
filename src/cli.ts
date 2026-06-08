@@ -261,7 +261,7 @@ function ensureEntryServer(cwd: string): StepResult {
 }
 
 function detectInstall(cwd: string): { pm: string; args: string[] } {
-  const pkgs = ['express', '@react-router/express'];
+  const pkgs = ['express', '@react-router/express', 'isbot'];
   if (existsSync(resolve(cwd, 'bun.lockb')) || existsSync(resolve(cwd, 'bun.lock')))
     return { pm: 'bun', args: ['add', ...pkgs] };
   if (existsSync(resolve(cwd, 'pnpm-lock.yaml'))) return { pm: 'pnpm', args: ['add', ...pkgs] };
@@ -328,7 +328,7 @@ function init(argv: string[]): number {
   if (dirname(outName) !== '.') {
     process.stderr.write(
       `ws-rr: --out must be a filename at the project root (got "${outName}"). ` +
-        `The generated server imports ./build and serves ./build/client relative to the project root.\n`,
+      `The generated server imports ./build and serves ./build/client relative to the project root.\n`,
     );
     return 1;
   }
