@@ -42,6 +42,7 @@ const REGISTRY_KEY = Symbol.for('@rellity/ws-rr/registry');
 const DEFAULT_OPTIONS: Required<WsRROptions> = {
   origins: 'same-origin',
   heartbeat: 30_000,
+  maxPayload: 1024 * 1024,
 };
 
 export function getRegistry(): Registry {
@@ -49,7 +50,7 @@ export function getRegistry(): Registry {
   let registry = store[REGISTRY_KEY];
   if (!registry) {
     registry = {
-      wss: new WebSocketServer({ noServer: true }),
+      wss: new WebSocketServer({ noServer: true, maxPayload: DEFAULT_OPTIONS.maxPayload }),
       connections: new Map(),
       channels: new Map(),
       routes: [],
@@ -65,6 +66,13 @@ export function setOptions(options: WsRROptions): void {
   const registry = getRegistry();
   if (options.origins !== undefined) registry.options.origins = options.origins;
   if (options.heartbeat !== undefined) registry.options.heartbeat = options.heartbeat;
+  if (options.maxPayload !== undefined) {
+    registry.options.maxPayload = options.maxPayload;
+    // `ws` reads `options.maxPayload` off the server at each upgrade, so updating
+    // the live server applies to every connection opened after this call — needed
+    // because the registry (and its WebSocketServer) may predate `new wsRR(...)`.
+    registry.wss.options.maxPayload = options.maxPayload;
+  }
 }
 
 export function addRoute(config: RouteConfig<unknown>): void {

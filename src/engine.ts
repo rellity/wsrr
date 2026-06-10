@@ -178,20 +178,7 @@ function registerConnection(
   const connection: Connection = { id, ws, context, channels, alive: true };
   registry.connections.set(id, connection);
 
-  // Buffer events that land before the handler attaches its listeners. An async
-  // handler may `await` (e.g. a DB lookup) before calling `ctx.on(...)`; anything
-  // that arrives in that window — messages, but also a `close` or `error` — must
-  // be replayed once the handler is ready, not dropped.
-  const queue: Array<{ data: RawData; isBinary: boolean }> = [];
-  let ready = false;
-  let pendingClose: CloseEvent | null = null;
-  const pendingErrors: Error[] = [];
-
   ws.on('message', (data: RawData, isBinary: boolean) => {
-    if (!ready) {
-      queue.push({ data, isBinary });
-      return;
-    }
     dispatchMessage(listeners, data, isBinary);
   });
 
@@ -201,60 +188,41 @@ function registerConnection(
 
   ws.on('close', (code: number, reasonBuffer: Buffer) => {
     removeConnection(connection);
-    const event: CloseEvent = { code, reason: reasonBuffer?.toString() ?? '' };
-    if (!ready) {
-      // Closed before the handler finished attaching — replay on flush.
-      pendingClose = event;
-      return;
-    }
-    dispatchClose(listeners, event);
+    dispatchClose(listeners, { code, reason: reasonBuffer?.toString() ?? '' });
   });
 
   ws.on('error', (err: Error) => {
-    if (!ready) {
-      pendingErrors.push(err);
-      return;
-    }
     emitError(listeners, err);
   });
 
   ensureHeartbeat();
 
-  const flush = () => {
-    ready = true;
-    // Errors first, so a handler that attached an error listener sees them.
-    for (const err of pendingErrors) emitError(listeners, err);
-    pendingErrors.length = 0;
-    if (pendingClose) {
-      // The connection is already gone: don't dispatch queued messages to a dead
-      // socket — deliver the close event the handler may have registered for.
-      const event = pendingClose;
-      pendingClose = null;
-      queue.length = 0;
-      dispatchClose(listeners, event);
-      return;
-    }
-    for (const queued of queue) dispatchMessage(listeners, queued.data, queued.isBinary);
-    queue.length = 0;
-  };
-
-  // Run the handler so it can register listeners, then flush queued messages.
-  // For an async handler we wait until it settles before flushing, so code that
-  // `await`s (e.g. a DB lookup) before `ctx.on('message', ...)` doesn't drop the
-  // frames that arrived in the meantime.
+  // Run the handler so it can register listeners. Nothing can interleave with the
+  // sync part of the handler (events fire on later ticks), so a synchronous
+  // `ctx.on(...)` always sees every event. An async handler may `await` (e.g. a
+  // DB lookup) before attaching listeners, so pause the socket until it settles —
+  // frames that arrive in that window are delivered, in order, on resume.
+  //
+  // Pausing, rather than buffering frames in an in-process queue, leaves unread
+  // bytes in the kernel socket buffer where TCP backpressure bounds them — an
+  // unbounded queue here let a client flood frames during a slow handler and
+  // exhaust memory. The trade-off: pongs are also deferred while paused, so a
+  // handler that awaits longer than ~2 heartbeat intervals risks termination as
+  // unresponsive. Slow per-connection work belongs in `upgrade`, not the handler.
   try {
     const result = config.handler(context);
     if (result instanceof Promise) {
-      result.then(flush, (err) => {
-        emitError(listeners, err as Error);
-        flush();
-      });
-    } else {
-      flush();
+      ws.pause();
+      result.then(
+        () => ws.resume(),
+        (err) => {
+          emitError(listeners, err as Error);
+          ws.resume();
+        },
+      );
     }
   } catch (err) {
     emitError(listeners, err as Error);
-    flush();
   }
 }
 

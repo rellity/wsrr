@@ -97,4 +97,11 @@ export interface WsRROptions {
   origins?: string[] | 'same-origin' | true;
   /** Ping interval in ms to detect dead connections. `false` to disable. Default 30000. */
   heartbeat?: number | false;
+  /**
+   * Maximum inbound message size in bytes; a larger message closes the connection
+   * with `1009` (Message Too Big). Default 1 MiB — `ws`'s own default is 100 MiB,
+   * which is far more than JSON protocol frames need and lets a single client
+   * force huge allocations. Raise it only if a route really moves big payloads.
+   */
+  maxPayload?: number;
 }

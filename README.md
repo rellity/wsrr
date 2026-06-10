@@ -186,8 +186,9 @@ the steps printed instead.
 
 | option      | default         | meaning                                                                                    |
 | ----------- | --------------- | ------------------------------------------------------------------------------------------ |
-| `origins`   | `'same-origin'` | Allowed `Origin`s at the handshake (CSWSH guard). Array to allowlist, `true` to allow any. |
-| `heartbeat` | `30000`         | Ping interval (ms) to drop dead connections. `false` to disable.                           |
+| `origins`    | `'same-origin'` | Allowed `Origin`s at the handshake (CSWSH guard). Array to allowlist, `true` to allow any. |
+| `heartbeat`  | `30000`         | Ping interval (ms) to drop dead connections. `false` to disable.                           |
+| `maxPayload` | `1048576` (1 MiB) | Max inbound message size in bytes; a larger message closes the connection with `1009`.  |
 
 `Send`/`Recv` are optional protocol types — see [Type safety](#type-safety).
 
